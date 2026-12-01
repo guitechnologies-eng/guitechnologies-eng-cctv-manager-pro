@@ -18,7 +18,7 @@ const sample={
  jobId:'785d2fdc-2820-4424-bc12-9ec0886cbb76'
 }
 
-test('one tap message is the five-line Name/Place/Phone/Reason/Assigned Technicians summary',()=>{
+test('one tap message is Name/Place/Phone/Reason/Assigned Technicians plus the job link',()=>{
  const short=shortServiceShareText(sample)
  const full=serviceShareText(sample)
  assert.ok(short.length<full.length)
@@ -27,7 +27,8 @@ test('one tap message is the five-line Name/Place/Phone/Reason/Assigned Technici
   'Place = Nugegoda',
   'Phone = 0771234567',
   'Reason = Outdoor CCTV camera service',
-  'Assigned Technicians = Kasun, Nimal'
+  'Assigned Technicians = Kasun, Nimal',
+  'https://cctv-manager-pro.vercel.app/jobs/785d2fdc-2820-4424-bc12-9ec0886cbb76'
  ].join('\n'))
  assert.doesNotMatch(short,/Long technician instructions|Private internal notes/)
 })
@@ -50,13 +51,22 @@ test('short summary has bounded length even with long customer input',()=>{
  assert.doesNotMatch(short,/[\r]/)
  assert.match(short,/\.\.\./)
  assert.match(short,/^Assigned Technicians = Long value/m)
+ const withLink=shortServiceShareText({...sample,customerName:big,place:big,reason:big,assignedTechnician:big})
+ assert.ok(withLink.length<420,withLink.length.toString())
 })
 
 test('missing values stay readable in the same five-line layout',()=>{
- const short=shortServiceShareText({...sample,customerPhone:'  ',assignedTechnician:null})
+ const short=shortServiceShareText({...sample,customerPhone:'  ',assignedTechnician:null,jobId:null})
  assert.equal(short.split('\n').length,5)
  assert.match(short,/^Phone = Not Provided$/m)
  assert.match(short,/^Assigned Technicians = Unassigned$/m)
+})
+
+test('job link is the last line and only added for a valid job id',()=>{
+ const lines=shortServiceShareText(sample).split('\n')
+ assert.equal(lines.length,6)
+ assert.equal(lines[5],'https://cctv-manager-pro.vercel.app/jobs/785d2fdc-2820-4424-bc12-9ec0886cbb76')
+ assert.equal(shortServiceShareText({...sample,jobId:'not-a-job-id'}).split('\n').length,5)
 })
 
 test('WhatsApp Team remains one click and the optional editor is not rendered',()=>{

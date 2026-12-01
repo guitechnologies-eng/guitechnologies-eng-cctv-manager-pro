@@ -83,7 +83,8 @@ export function serviceShareText(data:ServiceShareData):string{
  return lines.join('\n')
 }
 
-/** Concise one-tap internal team summary; recipient chooses the chat and presses Send.
+/** Compact one-tap internal team summary; recipient chooses the chat and presses Send.
+ *  Layout (one per line): Name, Place, Phone, Reason, Assigned Technicians.
  *  Keep user-controlled fields short so the wa.me URL stays readable on phones. */
 const compact=(value:string|null|undefined,max=100):string=>{
  const normalized=value?.replace(/\s+/g,' ').trim()||'Not Provided'
@@ -91,22 +92,13 @@ const compact=(value:string|null|undefined,max=100):string=>{
 }
 
 export function shortServiceShareText(data:ServiceShareData):string{
- const lines=[
-  '*GUI TECHNOLOGIES | CCTV JOB*',
-  'Job: '+compact(data.jobNumber,50),
-  'Customer: '+compact(data.customerName,70),
-  'Phone: '+compact(data.customerPhone,35),
-  'Place: '+compact(data.place,95),
-  'Work: '+compact(data.reason,110),
-  'Tech: '+compact(data.assignedTechnician||'Unassigned',85),
-  'Status: '+(statusLabels[data.status]||compact(data.status,30))
- ]
- if(data.priority==='urgent')lines.push('Priority: URGENT')
- if(data.jobId&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.jobId)){
-  lines.push('Job details: https://cctv-manager-pro.vercel.app/jobs/'+data.jobId)
- }
- lines.push('*Internal team only*')
- return lines.join('\n')
+ return [
+  'Name = '+compact(data.customerName,40),
+  'Place = '+compact(data.place,60),
+  'Phone = '+compact(data.customerPhone,20),
+  'Reason = '+compact(data.reason,80),
+  'Assigned Technicians = '+compact(data.assignedTechnician||'Unassigned',60)
+ ].join('\n')
 }
 
 export function whatsappShareLink(text:string):string{

@@ -18,20 +18,17 @@ const sample={
  jobId:'785d2fdc-2820-4424-bc12-9ec0886cbb76'
 }
 
-test('one tap message is concise but keeps essential service and technician details',()=>{
+test('one tap message is the five-line Name/Place/Phone/Reason/Assigned Technicians summary',()=>{
  const short=shortServiceShareText(sample)
  const full=serviceShareText(sample)
  assert.ok(short.length<full.length)
- assert.match(short,/\*GUI TECHNOLOGIES \| CCTV JOB\*/)
- assert.match(short,/Job: CCTV-2026-045/)
- assert.match(short,/Customer: Kumara Perera/)
- assert.match(short,/Phone: 0771234567/)
- assert.match(short,/Place: Nugegoda/)
- assert.match(short,/Work: Outdoor CCTV camera service/)
- assert.match(short,/Tech: Kasun, Nimal/)
- assert.match(short,/Status: Assigned/)
- assert.match(short,/Job details: https:\/\/cctv-manager-pro\.vercel\.app\/jobs\/785d2fdc/)
- assert.match(short,/\*Internal team only\*/)
+ assert.equal(short,[
+  'Name = Kumara Perera',
+  'Place = Nugegoda',
+  'Phone = 0771234567',
+  'Reason = Outdoor CCTV camera service',
+  'Assigned Technicians = Kasun, Nimal'
+ ].join('\n'))
  assert.doesNotMatch(short,/Long technician instructions|Private internal notes/)
 })
 
@@ -48,11 +45,18 @@ test('one tap opens WhatsApp with text encoded but no preselected customer recip
 test('short summary has bounded length even with long customer input',()=>{
  const big='Long value '.repeat(300)
  const short=shortServiceShareText({...sample,customerName:big,place:big,reason:big,assignedTechnician:big,jobId:'invalid'})
- assert.ok(short.length<650,short.length.toString())
- assert.doesNotMatch(short,/Job details:/)
+ assert.ok(short.length<340,short.length.toString())
+ assert.doesNotMatch(short,/cctv-manager-pro\.vercel\.app/)
  assert.doesNotMatch(short,/[\r]/)
  assert.match(short,/\.\.\./)
- assert.match(short,/Status: Assigned/)
+ assert.match(short,/^Assigned Technicians = Long value/m)
+})
+
+test('missing values stay readable in the same five-line layout',()=>{
+ const short=shortServiceShareText({...sample,customerPhone:'  ',assignedTechnician:null})
+ assert.equal(short.split('\n').length,5)
+ assert.match(short,/^Phone = Not Provided$/m)
+ assert.match(short,/^Assigned Technicians = Unassigned$/m)
 })
 
 test('WhatsApp Team remains one click and the optional editor is not rendered',()=>{

@@ -84,7 +84,7 @@ export function serviceShareText(data:ServiceShareData):string{
 }
 
 /** Compact one-tap internal team summary; recipient chooses the chat and presses Send.
- *  Layout (one per line): Name, Place, Phone, Reason, Assigned Technicians.
+ *  Layout (one per line): Name, Place, Phone, Reason, Assigned Technicians, job link.
  *  Keep user-controlled fields short so the wa.me URL stays readable on phones. */
 const compact=(value:string|null|undefined,max=100):string=>{
  const normalized=value?.replace(/\s+/g,' ').trim()||'Not Provided'
@@ -92,13 +92,17 @@ const compact=(value:string|null|undefined,max=100):string=>{
 }
 
 export function shortServiceShareText(data:ServiceShareData):string{
- return [
+ const lines=[
   'Name = '+compact(data.customerName,40),
   'Place = '+compact(data.place,60),
   'Phone = '+compact(data.customerPhone,20),
   'Reason = '+compact(data.reason,80),
   'Assigned Technicians = '+compact(data.assignedTechnician||'Unassigned',60)
- ].join('\n')
+ ]
+ if(data.jobId&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.jobId)){
+  lines.push('https://cctv-manager-pro.vercel.app/jobs/'+data.jobId)
+ }
+ return lines.join('\n')
 }
 
 export function whatsappShareLink(text:string):string{

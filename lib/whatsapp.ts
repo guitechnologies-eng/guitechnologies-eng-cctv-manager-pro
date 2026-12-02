@@ -83,12 +83,21 @@ export function serviceShareText(data:ServiceShareData):string{
  return lines.join('\n')
 }
 
+// Split text into whole characters so an emoji, or a Sinhala letter with its vowel sign,
+// is never cut in half; half of an emoji makes encodeURIComponent throw and breaks the page.
+const characters=(text:string):string[]=>
+ typeof Intl.Segmenter==='function'
+  ?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text),part=>part.segment)
+  :Array.from(text)
+
 /** Compact one-tap internal team summary; recipient chooses the chat and presses Send.
  *  Layout (one per line): Name, Place, Phone, Reason, Assigned Technicians, job link.
  *  Keep user-controlled fields short so the wa.me URL stays readable on phones. */
 const compact=(value:string|null|undefined,max=100):string=>{
  const normalized=value?.replace(/\s+/g,' ').trim()||'Not Provided'
- return normalized.length>max?normalized.slice(0,max-3)+'...':normalized
+ if(normalized.length<=max)return normalized
+ const chars=characters(normalized)
+ return chars.length>max?chars.slice(0,max-3).join('')+'...':normalized
 }
 
 export function shortServiceShareText(data:ServiceShareData):string{

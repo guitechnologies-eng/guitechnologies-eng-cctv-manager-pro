@@ -69,6 +69,18 @@ test('job link is the last line and only added for a valid job id',()=>{
  assert.equal(shortServiceShareText({...sample,jobId:'not-a-job-id'}).split('\n').length,5)
 })
 
+test('cutting a long value never splits an emoji or a Sinhala letter, so the link always builds',()=>{
+ const emoji=shortServiceShareText({...sample,customerName:'x'.repeat(36)+'😀'+'yyyy'})
+ assert.doesNotThrow(()=>whatsappShareLink(emoji))
+ assert.match(emoji,/^Name = x{36}😀\.\.\.$/m)
+ const sinhala=shortServiceShareText({...sample,customerName:'a'.repeat(36)+'කැ'+'bbbb'})
+ assert.doesNotThrow(()=>whatsappShareLink(sinhala))
+ assert.match(sinhala,/^Name = a{36}කැ\.\.\.$/m)
+ const fitName='කැමරා '.repeat(7).trim()
+ assert.ok(fitName.length>40)
+ assert.equal(shortServiceShareText({...sample,customerName:fitName}).split('\n')[0],'Name = '+fitName)
+})
+
 test('WhatsApp Team remains one click and the optional editor is not rendered',()=>{
  const dash=readFileSync(new URL('../app/dashboard/page.tsx',import.meta.url),'utf8')
  assert.match(dash,/className="action-link whatsapp-quick-action"/)
